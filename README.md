@@ -1,3 +1,7 @@
+> **Humaneers fork.** Adds multi-select and Move (Hidden album, existing album or new album) to search results and the photo view. Ships to TestFlight as `com.humaneers.nohideandseek` (team `8ZMA4TS54L`), the same App Store Connect app as [Humaneers/no-seek](https://github.com/Humaneers/no-seek).
+>
+> **Release:** put the two MobileCLIP models in `Queryable/Queryable/CoreMLModels/` (Google Drive link below; they're git-ignored), then run `./release.sh` (next build) or `./release.sh patch|minor|major`. It archives, uploads, logs to `RELEASES.log`, then commits, tags and pushes. Build numbers come from a counter shared with no-seek at `~/Developer/.nohideandseek-build`, so the two projects never reuse one.
+
 # Queryable
 
 The open-source code of **Queryable**, an offline photo search app for iPhone and iPad (iOS 18 or later). Describe a photo in your own words, such as `a brown dog sitting on a bench`, and Apple's [MobileCLIP](https://github.com/apple/ml-mobileclip) model finds it on the device. Your photos are never uploaded.
