@@ -244,6 +244,16 @@ struct PhotoView: View {
                     }
                     Spacer()
                     
+                    MoveMenu(assets: { asset.phAsset.map { [$0] } ?? [] }) { hidden, message in
+                        photoSearcher.didMove([asset.id], hidden: hidden, message: message)
+                        if hidden { dismiss() }
+                    } content: {
+                        Label("Move", systemImage: "folder")
+                            .font(.system(size: 23))
+                            .labelStyle(.iconOnly)
+                    }
+                    Spacer()
+
                     Button {
                         Task {
                             await asset.delete()

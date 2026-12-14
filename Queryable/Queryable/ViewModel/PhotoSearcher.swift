@@ -48,6 +48,10 @@ class PhotoSearcher: ObservableObject {
     @Published var isFindingSimilarPhotos = false
     @Published var similarPhotoAssets = [PhotoAsset]()
     @Published var searchResultPhotoAssets = [PhotoAsset]()
+    // Multi-select for Move (Humaneers fork)
+    @Published var isSelecting = false
+    @Published var selectedIDs = Set<String>()
+    @Published var moveMessage: String?
     @Published var searchString: String = ""
 
     private(set) var savedEmbedding = [String: MLMultiArray]()
@@ -385,6 +389,8 @@ class PhotoSearcher: ObservableObject {
     func search(with query: String) async {
         self.searchString = query
         self.searchResultPhotoAssets = [PhotoAsset]()
+        self.selectedIDs = []
+        self.moveMessage = nil
 
         self.searchResultCode = .IS_SEARCHING
 
@@ -517,3 +523,35 @@ public func clearCache(){
 
 
 fileprivate let logger = Logger(subsystem: "com.mazzystar.Queryable", category: "PhotoSearcher")
+
+
+// MARK: - Selection and Move (Humaneers fork)
+
+extension PhotoSearcher {
+    func toggleSelection(_ asset: PhotoAsset) {
+        if selectedIDs.contains(asset.id) { selectedIDs.remove(asset.id) } else { selectedIDs.insert(asset.id) }
+    }
+
+    func selectAllResults() {
+        selectedIDs = Set(searchResultPhotoAssets.map(\.id))
+    }
+
+    func endSelection() {
+        isSelecting = false
+        selectedIDs = []
+    }
+
+    var selectedPHAssets: [PHAsset] {
+        searchResultPhotoAssets.filter { selectedIDs.contains($0.id) }.compactMap(\.phAsset)
+    }
+
+    /// Called after a move. Hidden photos leave the Library, so they leave the results too.
+    func didMove(_ ids: Set<String>, hidden: Bool, message: String) {
+        if hidden {
+            searchResultPhotoAssets.removeAll { ids.contains($0.id) }
+        }
+        selectedIDs.subtract(ids)
+        if selectedIDs.isEmpty { isSelecting = false }
+        moveMessage = message
+    }
+}

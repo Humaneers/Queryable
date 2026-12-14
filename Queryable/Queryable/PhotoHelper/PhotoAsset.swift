@@ -82,3 +82,41 @@ extension PHObject: Identifiable {
 
 fileprivate let logger = Logger(subsystem: "com.mazzystar.Queryable", category: "PhotoAsset")
 
+
+// MARK: - Move (Humaneers fork)
+
+/// Moves photos out of the way. Photos albums are collections, so adding to an
+/// album keeps the photo in the Library too. Hiding is the one true move out:
+/// the photo goes to the Face ID–locked Hidden album and leaves the Library view.
+enum PhotoMover {
+    /// The user's own albums that can take new photos, A to Z.
+    static func userAlbums() -> [PHAssetCollection] {
+        let result = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumRegular, options: nil)
+        var albums: [PHAssetCollection] = []
+        result.enumerateObjects { album, _, _ in
+            if album.canPerform(.addContent) { albums.append(album) }
+        }
+        return albums.sorted {
+            ($0.localizedTitle ?? "").localizedCaseInsensitiveCompare($1.localizedTitle ?? "") == .orderedAscending
+        }
+    }
+
+    static func add(_ assets: [PHAsset], to album: PHAssetCollection) async throws {
+        try await PHPhotoLibrary.shared().performChanges {
+            PHAssetCollectionChangeRequest(for: album)?.addAssets(assets as NSArray)
+        }
+    }
+
+    static func add(_ assets: [PHAsset], toNewAlbum title: String) async throws {
+        try await PHPhotoLibrary.shared().performChanges {
+            PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: title)
+                .addAssets(assets as NSArray)
+        }
+    }
+
+    static func hide(_ assets: [PHAsset]) async throws {
+        try await PHPhotoLibrary.shared().performChanges {
+            for asset in assets { PHAssetChangeRequest(for: asset).isHidden = true }
+        }
+    }
+}

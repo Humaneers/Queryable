@@ -68,14 +68,18 @@ struct SearchResultsView: View {
                     UpdateIndexView(goToIndexView: $goToIndexView, photoSearcher: photoSearcher)
                 }
                 
-                // Top 1 result
+                SelectionBar(photoSearcher: photoSearcher)
+
+                // Top 1 result (hidden while selecting, so every result is one tap in the grid)
                 
                 ScrollView {
                     if photoSearcher.searchResultPhotoAssets.count > 0 {
-                        NavigationLink {
-                            PhotoView(asset: photoSearcher.searchResultPhotoAssets[0], cache: photoSearcher.photoCollection.cache, photoSearcher: photoSearcher)
-                        } label: {
-                            Top1PhotoView(asset: photoSearcher.searchResultPhotoAssets[0], cache: photoSearcher.photoCollection.cache)
+                        if !photoSearcher.isSelecting {
+                            NavigationLink {
+                                PhotoView(asset: photoSearcher.searchResultPhotoAssets[0], cache: photoSearcher.photoCollection.cache, photoSearcher: photoSearcher)
+                            } label: {
+                                Top1PhotoView(asset: photoSearcher.searchResultPhotoAssets[0], cache: photoSearcher.photoCollection.cache)
+                            }
                         }
                         
                         PhotoCollectionView(photoSearcher: photoSearcher)
